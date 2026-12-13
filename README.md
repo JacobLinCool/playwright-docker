@@ -49,16 +49,44 @@ const browser = await chromium.connect("ws://localhost:53333/playwright");
 
 ##### Python
 
-In [examples](https://playwright.dev/python/docs/api/class-playwright) replace (`BrowserType` method) `launch` with `connect`
+Use the same Playwright major and minor version in the Python client and the server image.
 
 ```python
 import asyncio
-import playwright.async_api as playwright
+from playwright.async_api import async_playwright
 
 
 async def main():
-    async with playwright.async_playwright() as playwright:
-        browser: playwright.Browser = playwright.chromium.connect("ws://localhost:53333/playwright")
+    async with async_playwright() as playwright:
+        browser = await playwright.chromium.connect("ws://localhost:53333/playwright")
+        page = await browser.new_page()
+        await page.set_content("<title>Playwright server connected</title>")
+        print(await page.title())
+        await browser.close()
+
+
+asyncio.run(main())
+```
+
+#### Connect to an existing Chrome over CDP
+
+For a browser-level CDP URL from a local Chrome instance or a [hosted Chrome desktop](https://cloudbrowser.tv/virtual-browser),
+attach with `chromium.connect_over_cdp()`. Set `CDP_URL` to the full WebSocket URL, including its path and query string.
+
+```python
+import asyncio
+import os
+from playwright.async_api import async_playwright
+
+
+async def main():
+    async with async_playwright() as playwright:
+        browser = await playwright.chromium.connect_over_cdp(os.environ["CDP_URL"])
+        page = await browser.contexts[0].new_page()
+        await page.set_content("<title>Chrome CDP connected</title>")
+        print(await page.title())
+        await page.close()
+        await browser.close()
 
 
 asyncio.run(main())
